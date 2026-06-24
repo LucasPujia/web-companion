@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite';
+
+const fromRoot = (path: string): string => new URL(path, import.meta.url).pathname;
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@core': fromRoot('./src/core'),
+      '@shared': fromRoot('./src/shared'),
+      '@sites': fromRoot('./src/sites')
+    }
+  },
+  build: {
+    target: 'es2022',
+    outDir: 'dist',
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        popup: fromRoot('./popup.html'),
+        content: fromRoot('./src/content/main.ts'),
+        background: fromRoot('./src/background/main.ts')
+      },
+      output: {
+        entryFileNames: '[name].js',
+        chunkFileNames: 'chunks/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash][extname]'
+      }
+    }
+  }
+});
