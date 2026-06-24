@@ -14,6 +14,12 @@ export const siteRegistry: SiteRegistryEntry[] = [
     loader: () => import('./jira')
   },
   {
+    id: 'mercadolibre',
+    name: 'MercadoLibre',
+    matches: (url) => url.hostname === 'www.mercadolibre.com.ar',
+    loader: () => import('./mercadolibre')
+  },
+  {
     id: 'youtube',
     name: 'YouTube',
     matches: (url) => url.hostname === 'www.youtube.com' || url.hostname === 'youtube.com',
