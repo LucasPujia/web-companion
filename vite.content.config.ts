@@ -1,0 +1,29 @@
+import { defineConfig } from 'vite';
+
+const fromRoot = (path: string): string => new URL(path, import.meta.url).pathname;
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@core': fromRoot('./src/core'),
+      '@shared': fromRoot('./src/shared'),
+      '@sites': fromRoot('./src/sites')
+    }
+  },
+  build: {
+    target: 'es2022',
+    outDir: 'dist',
+    emptyOutDir: false,
+    lib: {
+      entry: fromRoot('./src/content/main.ts'),
+      formats: ['iife'],
+      name: 'WebCompanionContent',
+      fileName: () => 'content.js'
+    },
+    rollupOptions: {
+      output: {
+        inlineDynamicImports: true
+      }
+    }
+  }
+});

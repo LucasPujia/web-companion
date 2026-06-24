@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch --mode development",
-    "build": "vite build",
+    "build:main": "vite build",
+    "build:content": "vite build --config vite.content.config.ts",
+    "build": "npm run build:main && npm run build:content",
     "lint": "eslint . --ext .ts",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit"
