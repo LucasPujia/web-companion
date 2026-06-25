@@ -3,6 +3,8 @@ import type { Feature } from '@core/types';
 const LOCK_BUTTON_ID = 'wc-keep-lock-note-button';
 const LOCK_LABEL = '\u{1F512}';
 const UNLOCK_LABEL = '\u{1F513}';
+const LOCK_ZOOM_FACTOR = 1.4;
+const LOCK_STORAGE_KEY_PREFIX = 'wc.keep.note.lock.';
 
 const PIN_BUTTON_SELECTOR = [
   '[aria-label="Dejar de fijar la nota"]',
@@ -26,6 +28,11 @@ const BUTTON_STYLES: Partial<CSSStyleDeclaration> = {
 
 function isNoteUrl(url: URL): boolean {
   return url.hostname === 'keep.google.com' && url.hash.includes('#NOTE/');
+}
+
+function resolveNoteId(url: URL): string | null {
+  const match = url.hash.match(/#NOTE\/([^/?#]+)/);
+  return match?.[1] ?? null;
 }
 
 function resolveOpenPinButton(): HTMLElement | null {
@@ -53,8 +60,39 @@ export const lockNoteFeature: Feature = {
 
     let lockButton: HTMLButtonElement | null = null;
     let lockedNote: HTMLElement | null = null;
+    let lockedNoteId: string | null = null;
+    let lockedNoteOriginalInlineLeft: string | null = null;
     let syncScheduled = false;
     let syncRafId = 0;
+
+    function resolveCurrentNoteId(): string | null {
+      return resolveNoteId(new URL(window.location.href));
+    }
+
+    function getLockStorageKey(noteId: string): string {
+      return `${LOCK_STORAGE_KEY_PREFIX}${noteId}`;
+    }
+
+    function isPersistedLocked(noteId: string): boolean {
+      try {
+        return localStorage.getItem(getLockStorageKey(noteId)) === '1';
+      } catch {
+        console.error('Failed to access localStorage for lock state check');
+        return false;
+      }
+    }
+
+    function persistLockState(noteId: string, isLocked: boolean): void {
+      try {
+        if (isLocked) {
+          localStorage.setItem(getLockStorageKey(noteId), '1');
+        } else {
+          localStorage.removeItem(getLockStorageKey(noteId));
+        }
+      } catch {
+        // Ignore storage failures in restricted browsing contexts.
+      }
+    }
 
     function isDisconnected(node: Node | null): boolean {
       return node !== null && !node.isConnected;
@@ -68,14 +106,22 @@ export const lockNoteFeature: Feature = {
       lockButton.textContent = label;
     }
 
-    function unlockNote(): void {
-      if (!lockedNote) {
-        return;
-      }
+    function unlockNote(options?: { persistState?: boolean }): void {
+      if (!lockedNote) return;
+
+      const persistState = options?.persistState ?? true;
 
       lockedNote.style.removeProperty('zoom');
+      if (lockedNoteOriginalInlineLeft === null) {
+        lockedNote.style.removeProperty('left');
+      } else {
+        lockedNote.style.left = lockedNoteOriginalInlineLeft;
+      }
       delete lockedNote.dataset.wcKeepLocked;
       lockedNote = null;
+      if (persistState && lockedNoteId) persistLockState(lockedNoteId, false);
+      lockedNoteId = null;
+      lockedNoteOriginalInlineLeft = null;
 
       setButtonLabel(LOCK_LABEL);
     };
@@ -88,26 +134,38 @@ export const lockNoteFeature: Feature = {
 
     function lockNote(pinButton: HTMLElement): void {
       const note = resolveOpenNote(pinButton);
+      const noteId = resolveCurrentNoteId();
       // console.log('Locking note:', note);
-      if (!note) {
-        return;
-      }
+      if (!note || !noteId) return;
 
       unlockNote();
       lockedNote = note;
+      lockedNoteId = noteId;
+      lockedNoteOriginalInlineLeft = lockedNote.style.left || null;
+
+      const computedLeft = Number.parseFloat(window.getComputedStyle(lockedNote).left);
+      const noteWidth = lockedNote.getBoundingClientRect().width;
+      if (Number.isFinite(computedLeft) && noteWidth > 0) {
+        const leftShift = (noteWidth * (LOCK_ZOOM_FACTOR - 1)) / 2;
+        lockedNote.style.left = `${computedLeft - leftShift}px`;
+      }
+
       lockedNote.dataset.wcKeepLocked = 'true';
-      lockedNote.style.zoom = '1.2';
+      lockedNote.style.zoom = String(LOCK_ZOOM_FACTOR);
+      persistLockState(noteId, true);
 
       setButtonLabel(UNLOCK_LABEL);
     }
 
     function syncLockButton(): void {
-      if (!isNoteUrl(new URL(window.location.href))) {
+      const currentUrl = new URL(window.location.href);
+      if (!isNoteUrl(currentUrl)) {
         unlockNote();
         destroyLockButton();
         return;
       }
 
+      const currentNoteId = resolveNoteId(currentUrl);
       const pinButton = resolveOpenPinButton();
       if (!pinButton || !pinButton.parentElement) {
         destroyLockButton();
@@ -141,6 +199,12 @@ export const lockNoteFeature: Feature = {
       }
 
       if (isDisconnected(lockedNote)) lockedNote = null;
+
+      console.log('Syncing lock button. Current note ID:', currentNoteId, 'Locked note ID:', lockedNoteId, 'Locked note:', lockedNote);
+      if (!lockedNote && currentNoteId && isPersistedLocked(currentNoteId)) {
+        console.log('Restoring lock state for note:', currentNoteId);
+        lockNote(pinButton);
+      }
 
       setButtonLabel(lockedNote ? UNLOCK_LABEL : LOCK_LABEL);
     }
@@ -193,7 +257,7 @@ export const lockNoteFeature: Feature = {
       document.removeEventListener('pointerdown', onGlobalPointer, true);
       document.removeEventListener('click', onGlobalPointer, true);
       if (syncRafId) window.cancelAnimationFrame(syncRafId);
-      unlockNote();
+      unlockNote({ persistState: false });
       destroyLockButton();
     };
   }
