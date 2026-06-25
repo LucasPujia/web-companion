@@ -8,6 +8,12 @@ export const siteRegistry: SiteRegistryEntry[] = [
     loader: () => import('./github')
   },
   {
+    id: 'googleKeep',
+    name: 'Google Keep',
+    matches: (url) => url.hostname === 'keep.google.com',
+    loader: () => import('./google-keep')
+  },
+  {
     id: 'jira',
     name: 'Jira',
     matches: (url) => url.hostname.includes('atlassian.net') || url.hostname.includes('jira'),
