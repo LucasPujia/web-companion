@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 
 const fromRoot = (path: string): string => new URL(path, import.meta.url).pathname;
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '@core': fromRoot('./src/core'),
@@ -14,6 +14,7 @@ export default defineConfig({
     target: 'es2022',
     outDir: 'dist',
     emptyOutDir: true,
+    sourcemap: mode === 'development' ? 'inline' : false,
     rollupOptions: {
       input: {
         popup: fromRoot('./popup.html'),
@@ -26,4 +27,4 @@ export default defineConfig({
       }
     }
   }
-});
+}));
