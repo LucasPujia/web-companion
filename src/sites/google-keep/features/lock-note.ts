@@ -3,7 +3,7 @@ import type { Feature } from '@core/types';
 const LOCK_BUTTON_ID = 'wc-keep-lock-note-button';
 const LOCK_LABEL = '\u{1F512}';
 const UNLOCK_LABEL = '\u{1F513}';
-const LOCK_ZOOM_FACTOR = 1.4;
+const LOCK_EXPANDED_MIN_WIDTH = '1000px';
 const LOCK_STORAGE_KEY_PREFIX = 'wc.keep.note.lock.';
 
 const PIN_BUTTON_SELECTOR = [
@@ -58,10 +58,13 @@ export const lockNoteFeature: Feature = {
   async initialize(context) {
     context.logger.debug('Initializing Google Keep lock note feature');
 
+    const LOCK_STYLE_ID = 'wc-keep-lock-note-style';
+
     let lockButton: HTMLButtonElement | null = null;
     let lockedNote: HTMLElement | null = null;
     let lockedNoteId: string | null = null;
     let lockedNoteOriginalInlineLeft: string | null = null;
+    let lockedNoteOriginalMinWidth: string | null = null;
     let syncScheduled = false;
     let syncRafId = 0;
 
@@ -111,17 +114,25 @@ export const lockNoteFeature: Feature = {
 
       const persistState = options?.persistState ?? true;
 
-      lockedNote.style.removeProperty('zoom');
+      if (lockedNoteOriginalMinWidth === null) {
+        lockedNote.style.removeProperty('min-width');
+      } else {
+        lockedNote.style.minWidth = lockedNoteOriginalMinWidth;
+      }
       if (lockedNoteOriginalInlineLeft === null) {
         lockedNote.style.removeProperty('left');
       } else {
         lockedNote.style.left = lockedNoteOriginalInlineLeft;
       }
+      document.getElementById(LOCK_STYLE_ID)?.remove();
+      lockedNote.style.removeProperty('margin-left');
+      lockedNote.style.removeProperty('margin-right');
       delete lockedNote.dataset.wcKeepLocked;
       lockedNote = null;
       if (persistState && lockedNoteId) persistLockState(lockedNoteId, false);
       lockedNoteId = null;
       lockedNoteOriginalInlineLeft = null;
+      lockedNoteOriginalMinWidth = null;
 
       setButtonLabel(LOCK_LABEL);
     };
@@ -142,16 +153,20 @@ export const lockNoteFeature: Feature = {
       lockedNote = note;
       lockedNoteId = noteId;
       lockedNoteOriginalInlineLeft = lockedNote.style.left || null;
+      lockedNoteOriginalMinWidth = lockedNote.style.minWidth || null;
 
-      const computedLeft = Number.parseFloat(window.getComputedStyle(lockedNote).left);
-      const noteWidth = lockedNote.getBoundingClientRect().width;
-      if (Number.isFinite(computedLeft) && noteWidth > 0) {
-        const leftShift = (noteWidth * (LOCK_ZOOM_FACTOR - 1)) / 2;
-        lockedNote.style.left = `${computedLeft - leftShift}px`;
-      }
+      lockedNote.style.minWidth = LOCK_EXPANDED_MIN_WIDTH;
+      lockedNote.style.left = '50%';
+      lockedNote.style.marginLeft = '-500px';
+      lockedNote.style.marginRight = '0';
 
       lockedNote.dataset.wcKeepLocked = 'true';
-      lockedNote.style.zoom = String(LOCK_ZOOM_FACTOR);
+
+      const lockStyle = document.createElement('style');
+      lockStyle.id = LOCK_STYLE_ID;
+      lockStyle.textContent = '[data-wc-keep-locked] [data-ri="0"] { font-size: 14pt !important; }';
+      document.head.append(lockStyle);
+
       persistLockState(noteId, true);
 
       setButtonLabel(UNLOCK_LABEL);
