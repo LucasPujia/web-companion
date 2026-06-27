@@ -4,12 +4,12 @@ import type {
   DestroyFn,
   Feature,
   FeatureContext,
-  ScopedLogger,
-  SettingsApi,
   SiteContext,
   SiteModule,
   SiteRegistryEntry
 } from './types';
+import type { Logger } from './logger';
+import type { SettingsService } from './settings';
 
 interface ActiveSite {
   module: SiteModule;
@@ -25,8 +25,8 @@ export class SiteManager {
 
   constructor(
     private readonly registry: SiteRegistryEntry[],
-    private readonly settings: SettingsApi,
-    private readonly logger: ScopedLogger
+    private readonly settings: SettingsService,
+    private readonly logger: Logger
   ) {}
 
   async initialize(url: URL): Promise<void> {
@@ -110,8 +110,7 @@ export class SiteManager {
     const siteLogger = this.logger.child(site.id);
     const siteContext: SiteContext = {
       url,
-      logger: siteLogger,
-      settings: this.settings
+      logger: siteLogger
     };
 
     const active: ActiveSite = {
@@ -144,8 +143,7 @@ export class SiteManager {
       const featureContext: FeatureContext = {
         siteId: site.id,
         url,
-        logger: siteLogger.child(feature.id),
-        settings: this.settings
+        logger: siteLogger.child(feature.id)
       };
 
       try {
@@ -159,7 +157,7 @@ export class SiteManager {
         continue;
       }
       active.initializedFeatures.set(feature.id, { feature, context: featureContext });
-      active.context.logger.debug('Feature initialized', { featureId: feature.id });
+      active.context.logger.debug('Feature initialized:', feature.id);
     }
 
     this.activeSites.set(site.id, active);
@@ -194,8 +192,7 @@ export class SiteManager {
       const featureContext: FeatureContext = {
         siteId: active.module.id,
         url,
-        logger: active.context.logger.child(feature.id),
-        settings: this.settings
+        logger: active.context.logger.child(feature.id)
       };
 
       try {

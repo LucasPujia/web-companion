@@ -1,5 +1,3 @@
-import type { ScopedLogger } from './types';
-
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 const LEVEL_ORDER: Record<LogLevel, number> = {
@@ -9,13 +7,13 @@ const LEVEL_ORDER: Record<LogLevel, number> = {
   error: 40
 };
 
-export class Logger implements ScopedLogger {
+export class Logger {
   constructor(
     private readonly scope: string = '',
     private readonly minLevel: LogLevel = 'info'
   ) {}
 
-  child(scope: string): ScopedLogger {
+  child(scope: string): Logger {
     if (this.scope) return new Logger(`${this.scope}:${scope}`, this.minLevel);
     else return new Logger(`${scope}`, this.minLevel);
   }

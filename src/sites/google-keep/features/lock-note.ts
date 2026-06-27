@@ -1,5 +1,5 @@
 import type { Feature } from '@core/types';
-import { createElement, EXTENSION_ELEMENT_CLASS, markExtensionElement, showSuccessToast } from '@shared/index';
+import { createElement, EXTENSION_ELEMENT_CLASS, showSuccessToast } from '@shared/index';
 
 const LOCK_BUTTON_ID = 'wc-keep-lock-note-button';
 const LOCK_LABEL = '\u{1F512}';

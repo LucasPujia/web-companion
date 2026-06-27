@@ -1,4 +1,5 @@
-import type { ExtensionSettings, SettingsApi, SiteState, StorageAdapter } from './types';
+import type { ExtensionSettings, SiteState } from './types';
+import type { ExtensionStorage } from './storage';
 
 const SETTINGS_KEY = 'web_companion_settings';
 
@@ -19,10 +20,10 @@ const buildSiteState = (input: {
   featureFlags: { ...input.featureDefaults }
 });
 
-export class SettingsService implements SettingsApi {
+export class SettingsService {
   private cachedSettings: ExtensionSettings | null = null;
 
-  constructor(private readonly storage: StorageAdapter) {}
+  constructor(private readonly storage: ExtensionStorage) {}
 
   async getAll(): Promise<ExtensionSettings> {
     if (this.cachedSettings) {

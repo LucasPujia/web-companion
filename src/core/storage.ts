@@ -1,11 +1,9 @@
-import type { StorageAdapter } from './types';
-
 const isChromeStorageAvailable = (): boolean =>
   typeof chrome !== 'undefined' &&
   chrome.storage !== undefined &&
   chrome.storage.sync !== undefined;
 
-export class ExtensionStorage implements StorageAdapter {
+export class ExtensionStorage {
   async get<T>(key: string, fallback: T): Promise<T> {
     if (!isChromeStorageAvailable()) {
       return this.getFallback(key, fallback);
