@@ -6,9 +6,6 @@ const features = [lockNoteFeature];
 const googleKeepSiteModule: SiteModule = {
   id: 'googleKeep',
   name: 'Google Keep',
-  matches(url) {
-    return url.hostname === 'keep.google.com';
-  },
   features,
   enabledByDefault: true,
   async initialize(context) {

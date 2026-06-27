@@ -3,9 +3,6 @@ import type { SiteModule } from '@core/types';
 const jiraSiteModule: SiteModule = {
   id: 'jira',
   name: 'Jira',
-  matches(url) {
-    return url.hostname.includes('atlassian.net') || url.hostname.includes('jira');
-  },
   features: [],
   enabledByDefault: true,
   defaultSettings: {

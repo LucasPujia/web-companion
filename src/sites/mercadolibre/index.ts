@@ -6,9 +6,6 @@ const features = [bookmarksDirectLinkFeature];
 const mercadolibreSiteModule: SiteModule = {
   id: 'mercadolibre',
   name: 'MercadoLibre',
-  matches(url) {
-    return url.hostname === 'www.mercadolibre.com.ar';
-  },
   features,
   enabledByDefault: true,
   async initialize(context) {

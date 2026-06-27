@@ -22,7 +22,7 @@ export const siteRegistry: SiteRegistryEntry[] = [
   {
     id: 'mercadolibre',
     name: 'MercadoLibre',
-    matches: (url) => url.hostname === 'www.mercadolibre.com.ar',
+    matches: (url) => url.hostname.includes('mercadolibre.com.ar'),
     loader: () => import('./mercadolibre')
   },
   {

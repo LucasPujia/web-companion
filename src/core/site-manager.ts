@@ -37,10 +37,6 @@ export class SiteManager {
     await this.reconcile(url);
 
     for (const active of this.activeSites.values()) {
-      if (!active.module.matches(url)) {
-        continue;
-      }
-
       active.context.url = url;
       await active.module.onRouteChange?.(active.context);
 
@@ -96,10 +92,6 @@ export class SiteManager {
   private async loadAndInitialize(entry: SiteRegistryEntry, url: URL): Promise<void> {
     const moduleExport = await entry.loader();
     const site = moduleExport.default;
-
-    if (!site.matches(url)) {
-      return;
-    }
 
     await this.settings.registerSiteDefaults({
       siteId: site.id,

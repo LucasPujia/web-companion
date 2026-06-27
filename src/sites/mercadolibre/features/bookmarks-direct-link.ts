@@ -7,9 +7,6 @@ const BOOKMARKS_URL = 'https://myaccount.mercadolibre.com.ar/bookmarks/list';
 export const bookmarksDirectLinkFeature: Feature = {
   id: 'bookmarksDirectLink',
   enabledByDefault: true,
-  matches(url) {
-    return url.hostname === 'www.mercadolibre.com.ar';
-  },
   async initialize(context) {
     context.logger.debug('Initializing bookmarks direct link feature');
 

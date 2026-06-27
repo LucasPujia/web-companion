@@ -7,9 +7,6 @@ const features = [copyPrTitleFeature, highlightStalePrFeature];
 const githubSiteModule: SiteModule = {
   id: 'github',
   name: 'GitHub',
-  matches(url) {
-    return url.hostname === 'github.com';
-  },
   features,
   enabledByDefault: true,
   defaultSettings: {
