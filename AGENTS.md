@@ -37,3 +37,13 @@ npm run dev        # watch mode
 ```
 
 Load the extension in Chrome: `chrome://extensions` → Developer mode → Load unpacked → `dist/`.
+
+## Development guide (Must follow)
+- **Do not** run verification checks for small changes (less than 100 lines/5 files)
+
+### Function Style Convention
+- Use `function` for top-level named utilities in a module (e.g., `resolveX`, `isX`, `buildX`).
+- Use `const` + arrow for callbacks and local closures (event handlers, map/filter callbacks, short inline helpers).
+- For exported APIs, prefer `export function ...` unless closure semantics are required.
+- For class methods, prefer method syntax (`method() {}`) instead of arrow properties unless lexical `this` binding is explicitly needed.
+- Avoid mixing styles at the same scope without a clear reason.
