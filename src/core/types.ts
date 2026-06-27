@@ -27,7 +27,6 @@ export interface Feature {
 export interface SiteModule {
   id: string;
   name: string;
-  matches(url: URL): boolean;
   features: Feature[];
   initialize?(context: SiteContext): MaybePromise<void | DestroyFn>;
   destroy?(): MaybePromise<void>;
@@ -64,7 +63,7 @@ export interface ScopedLogger {
   debug(message: string, meta?: unknown): void;
   info(message: string, meta?: unknown): void;
   warn(message: string, meta?: unknown): void;
-  error(message: string, meta?: unknown): void;
+  error(message: string, meta?: {error: Error, [key: string]: unknown}): void;
   child(scope: string): ScopedLogger;
 }
 

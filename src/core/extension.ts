@@ -6,8 +6,13 @@ import { SiteManager } from './site-manager';
 import { ExtensionStorage } from './storage';
 import type { DestroyFn, SiteRegistryEntry } from './types';
 
+declare const __DEBUG__: boolean;
+
 export const startExtension = async (registry: SiteRegistryEntry[]): Promise<DestroyFn> => {
-  const logger = new Logger('extension');
+  const logLevel = __DEBUG__ ? 'debug' : 'info';
+  const logger = new Logger('extension', logLevel);
+  
+  logger.debug('Extension starting');
   const storage = new ExtensionStorage();
   const settings = new SettingsService(storage);
   const manager = new SiteManager(registry, settings, logger.child('site-manager'));

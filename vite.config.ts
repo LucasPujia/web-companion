@@ -3,6 +3,9 @@ import { defineConfig } from 'vite';
 const fromRoot = (path: string): string => new URL(path, import.meta.url).pathname;
 
 export default defineConfig(({ mode }) => ({
+  define: {
+    __DEBUG__: JSON.stringify(mode === 'development')
+  },
   resolve: {
     alias: {
       '@core': fromRoot('./src/core'),

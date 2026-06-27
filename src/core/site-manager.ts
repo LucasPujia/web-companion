@@ -90,6 +90,7 @@ export class SiteManager {
   }
 
   private async loadAndInitialize(entry: SiteRegistryEntry, url: URL): Promise<void> {
+    this.logger.debug('Loading site module:', entry.id );
     const moduleExport = await entry.loader();
     const site = moduleExport.default;
 
@@ -147,15 +148,22 @@ export class SiteManager {
         settings: this.settings
       };
 
-      const cleanup = await feature.initialize(featureContext);
-      if (cleanup) {
-        active.featureCleanups.add(cleanup);
+      try {
+        const cleanup = await feature.initialize(featureContext);
+        if (cleanup) {
+          active.featureCleanups.add(cleanup);
+        }
+      } catch (error: unknown) {
+        const err = error instanceof Error ? error : new Error(String(error));
+        active.context.logger.error('Error initializing feature', { featureId: feature.id, error: err });
+        continue;
       }
       active.initializedFeatures.set(feature.id, { feature, context: featureContext });
+      active.context.logger.debug('Feature initialized', { featureId: feature.id });
     }
 
     this.activeSites.set(site.id, active);
-    this.logger.info('Initialized site module', { siteId: site.id });
+    this.logger.debug('Initialized site module: ', site.id);
   }
 
   private async reconcileActiveSiteFeatures(active: ActiveSite, url: URL): Promise<void> {
@@ -190,9 +198,15 @@ export class SiteManager {
         settings: this.settings
       };
 
-      const cleanup = await feature.initialize(featureContext);
-      if (cleanup) {
-        active.featureCleanups.add(cleanup);
+      try {
+        const cleanup = await feature.initialize(featureContext);
+        if (cleanup) {
+          active.featureCleanups.add(cleanup);
+        }
+      } catch (error: unknown) {
+        const err = error instanceof Error ? error : new Error(String(error));
+        active.context.logger.error('Error initializing feature', { featureId: feature.id, error: err });
+        continue;
       }
       active.initializedFeatures.set(feature.id, { feature, context: featureContext });
     }
@@ -213,6 +227,6 @@ export class SiteManager {
     await active.siteCleanup?.();
 
     this.activeSites.delete(siteId);
-    this.logger.info('Destroyed site module', { siteId });
+    this.logger.debug('Destroyed site module', { siteId });
   }
 }

@@ -11,12 +11,13 @@ const LEVEL_ORDER: Record<LogLevel, number> = {
 
 export class Logger implements ScopedLogger {
   constructor(
-    private readonly scope: string,
+    private readonly scope: string = '',
     private readonly minLevel: LogLevel = 'info'
   ) {}
 
   child(scope: string): ScopedLogger {
-    return new Logger(`${this.scope}:${scope}`, this.minLevel);
+    if (this.scope) return new Logger(`${this.scope}:${scope}`, this.minLevel);
+    else return new Logger(`${scope}`, this.minLevel);
   }
 
   debug(message: string, meta?: unknown): void {
@@ -31,8 +32,10 @@ export class Logger implements ScopedLogger {
     this.log('warn', message, meta);
   }
 
-  error(message: string, meta?: unknown): void {
-    this.log('error', message, meta);
+  error(message: string, meta?: {error: Error, [key: string]: unknown}): void {
+    const { error, ...restMeta } = meta || {};
+    this.log('error', message, restMeta);
+    if (error) console.error(error);
   }
 
   private log(level: LogLevel, message: string, meta?: unknown): void {

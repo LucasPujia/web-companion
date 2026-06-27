@@ -20,10 +20,17 @@ const buildSiteState = (input: {
 });
 
 export class SettingsService implements SettingsApi {
+  private cachedSettings: ExtensionSettings | null = null;
+
   constructor(private readonly storage: StorageAdapter) {}
 
   async getAll(): Promise<ExtensionSettings> {
-    return this.storage.get<ExtensionSettings>(SETTINGS_KEY, DEFAULT_SETTINGS);
+    if (this.cachedSettings) {
+      return this.cachedSettings;
+    }
+    const settings = await this.storage.get<ExtensionSettings>(SETTINGS_KEY, DEFAULT_SETTINGS);
+    this.cachedSettings = settings;
+    return settings;
   }
 
   async registerSiteDefaults(input: {
@@ -32,7 +39,7 @@ export class SettingsService implements SettingsApi {
     defaultSiteSettings?: Record<string, unknown>;
     featureDefaults: Record<string, boolean>;
   }): Promise<void> {
-    await this.storage.update<ExtensionSettings>(SETTINGS_KEY, DEFAULT_SETTINGS, (current) => {
+    await this.updateSettings((current) => {
       const previousSite = current.sites[input.siteId];
       const generated = buildSiteState(input);
 
@@ -64,7 +71,7 @@ export class SettingsService implements SettingsApi {
   }
 
   async setSiteEnabled(siteId: string, enabled: boolean): Promise<void> {
-    await this.storage.update<ExtensionSettings>(SETTINGS_KEY, DEFAULT_SETTINGS, (current) => {
+    await this.updateSettings((current) => {
       const existing = current.sites[siteId] ?? {
         enabled,
         values: {},
@@ -94,7 +101,7 @@ export class SettingsService implements SettingsApi {
   }
 
   async setFeatureEnabled(siteId: string, featureId: string, enabled: boolean): Promise<void> {
-    await this.storage.update<ExtensionSettings>(SETTINGS_KEY, DEFAULT_SETTINGS, (current) => {
+    await this.updateSettings((current) => {
       const existing = current.sites[siteId] ?? {
         enabled: true,
         values: {},
@@ -123,7 +130,7 @@ export class SettingsService implements SettingsApi {
   }
 
   async setSiteSetting<T>(siteId: string, key: string, value: T): Promise<void> {
-    await this.storage.update<ExtensionSettings>(SETTINGS_KEY, DEFAULT_SETTINGS, (current) => {
+    await this.updateSettings((current) => {
       const existing = current.sites[siteId] ?? {
         enabled: true,
         values: {},
@@ -152,12 +159,21 @@ export class SettingsService implements SettingsApi {
   }
 
   async setGlobalSetting<T>(key: string, value: T): Promise<void> {
-    await this.storage.update<ExtensionSettings>(SETTINGS_KEY, DEFAULT_SETTINGS, (current) => ({
+    await this.updateSettings((current) => ({
       ...current,
       global: {
         ...current.global,
         [key]: value
       }
     }));
+  }
+
+  private async updateSettings(
+    updater: (current: ExtensionSettings) => ExtensionSettings
+  ): Promise<void> {
+    const current = await this.getAll();
+    const next = updater(current);
+    this.cachedSettings = next;
+    await this.storage.set<ExtensionSettings>(SETTINGS_KEY, next);
   }
 }
