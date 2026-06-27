@@ -1,4 +1,5 @@
 import type { Feature } from '@core/types';
+import { createElement, EXTENSION_ELEMENT_CLASS, markExtensionElement, showSuccessToast } from '@shared/index';
 
 const LOCK_BUTTON_ID = 'wc-keep-lock-note-button';
 const LOCK_LABEL = '\u{1F512}';
@@ -135,6 +136,7 @@ export const lockNoteFeature: Feature = {
       lockedNoteOriginalMinWidth = null;
 
       setButtonLabel(LOCK_LABEL);
+      showSuccessToast('Note unlocked');
     };
 
     function destroyLockButton(): void {
@@ -162,14 +164,14 @@ export const lockNoteFeature: Feature = {
 
       lockedNote.dataset.wcKeepLocked = 'true';
 
-      const lockStyle = document.createElement('style');
-      lockStyle.id = LOCK_STYLE_ID;
+      const lockStyle = createElement('style', LOCK_STYLE_ID);
       lockStyle.textContent = '[data-wc-keep-locked] [data-ri="0"] { font-size: 14pt !important; }';
       document.head.append(lockStyle);
 
       persistLockState(noteId, true);
 
       setButtonLabel(UNLOCK_LABEL);
+      showSuccessToast('Note locked');
     }
 
     function syncLockButton(): void {
@@ -190,8 +192,7 @@ export const lockNoteFeature: Feature = {
       if (isDisconnected(lockButton)) lockButton = null;
 
       if (!lockButton) {
-        const button = document.createElement('button');
-        button.id = LOCK_BUTTON_ID;
+        const button = createElement('button', LOCK_BUTTON_ID);
         button.type = 'button';
         button.textContent = LOCK_LABEL;
         Object.assign(button.style, BUTTON_STYLES);
@@ -247,6 +248,9 @@ export const lockNoteFeature: Feature = {
       const target = event.target;
       if (!(target instanceof Node)) return;
       if (lockedNote.contains(target)) return;
+
+      const targetElement = target instanceof Element ? target : target.parentElement;
+      if (targetElement?.closest(`.${EXTENSION_ELEMENT_CLASS}`)) return;
 
       event.preventDefault();
       event.stopPropagation();

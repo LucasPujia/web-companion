@@ -1,4 +1,17 @@
 const ATTRIBUTE = 'data-web-companion-key';
+export const EXTENSION_ELEMENT_CLASS = 'wc-element';
+
+export function createElement<T extends keyof HTMLElementTagNameMap>(tag: T, id?: string): HTMLElementTagNameMap[T] {
+  const element = document.createElement(tag);
+  markExtensionElement(element);
+  if (id) element.id = id;
+  return element;
+}
+
+export const markExtensionElement = <T extends Element>(element: T): T => {
+  element.classList.add(EXTENSION_ELEMENT_CLASS);
+  return element;
+};
 
 export const injectOnce = (
   parent: Element,
@@ -14,6 +27,7 @@ export const injectOnce = (
   }
 
   const element = factory();
+  markExtensionElement(element);
   element.setAttribute(ATTRIBUTE, key);
 
   if (strategy === 'prepend') {

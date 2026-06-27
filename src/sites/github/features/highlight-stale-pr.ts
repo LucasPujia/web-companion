@@ -1,5 +1,5 @@
 import type { Feature } from '@core/types';
-import { removeInjected } from '@shared/index';
+import { createElement, removeInjected } from '@shared/index';
 
 const STYLE_ID = 'wc-stale-pr-style';
 const STYLE_KEY = 'github-stale-pr-style';
@@ -15,8 +15,7 @@ export const highlightStalePrFeature: Feature = {
       return () => removeInjected(document, STYLE_KEY);
     }
 
-    const style = document.createElement('style');
-    style.id = STYLE_ID;
+    const style = createElement('style', STYLE_ID); 
     style.setAttribute('data-web-companion-key', STYLE_KEY);
     style.textContent = `
       .js-issue-row[data-hovercard-type="pull_request"] .opened-by a.Link--muted {
