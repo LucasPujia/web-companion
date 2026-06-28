@@ -26,18 +26,6 @@ Every site module **must** have a `SITE.md` alongside its `index.ts` describing:
 - Which URLs it matches.
 - Each feature: what it does, which pages it activates on, and whether it's enabled by default.
 
-## Dev Commands
-
-```
-npm install
-npm run typecheck
-npm run lint
-npm run build      # output → dist/
-npm run dev        # watch mode
-```
-
-Load the extension in Chrome: `chrome://extensions` → Developer mode → Load unpacked → `dist/`.
-
 ## Development guide (Must follow)
 - **Do not** run verification checks for small changes (less than 100 lines/5 files)
 
@@ -47,3 +35,10 @@ Load the extension in Chrome: `chrome://extensions` → Developer mode → Load 
 - For exported APIs, prefer `export function ...` unless closure semantics are required.
 - For class methods, prefer method syntax (`method() {}`) instead of arrow properties unless lexical `this` binding is explicitly needed.
 - Avoid mixing styles at the same scope without a clear reason.
+
+### Element styles
+- All element styles must be inside a .css file alongside the .ts file, with the same name.
+
+### Decision making
+- When the user asks for some changes **think whether they are good or bad**, considering simplicity, mantainability, UI/UX, overall code quality, possible bugs, etc.
+- If the changes are bad for the project or won't do what the user thinks **do not implement** them right away, ask the user for confirmation asserting its problems.
