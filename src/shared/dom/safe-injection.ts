@@ -13,6 +13,14 @@ export const markExtensionElement = <T extends Element>(element: T): T => {
   return element;
 };
 
+export function applyStyles(doc: Document, styleId: string, styles: string): void {
+  if (doc.getElementById(styleId)) return;
+
+  const style = createElement('style', styleId);
+  style.textContent = styles;
+  doc.head.append(style);
+}
+
 export const injectOnce = (
   parent: Element,
   key: string,
