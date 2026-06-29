@@ -5,7 +5,6 @@ import copyPrTitleStyles from './copy-pr-title.css?raw';
 const BUTTON_ID = 'wc-copy-pr-title-btn';
 const INJECT_KEY = 'github-copy-pr-title-button';
 const STYLE_ID = 'wc-copy-pr-title-styles';
-const TITLE_CONTAINER_CLASS = 'wc-pr-title-container';
 const BUTTON_CLASS = 'wc-copy-pr-title-btn';
 const HIDDEN_TEXTAREA_CLASS = 'wc-copy-pr-title-hidden-textarea';
 const formattedPattern = /^.+\s*::\s*.+\s*::\s*.+$/; //  {texto1} :: {texto2} :: {numero1}
@@ -16,6 +15,12 @@ function findPRTitleElement(): HTMLElement | undefined {
     .filter(node => node.textContent?.includes('#'))
     .filter(node => formattedPattern.test(node.textContent))
     .shift();
+}
+
+function resolveButtonContainer(titleHeading: HTMLElement): HTMLElement {
+  const directSpans = titleHeading.querySelectorAll(':scope > span');
+  const secondSpan = directSpans[1];
+  return (secondSpan as HTMLElement) ?? titleHeading;
 }
 
 function buildFormattedTitle(rawTitle: string): string {
@@ -90,8 +95,7 @@ export const copyPrTitleFeature: Feature = {
     applyStyles(document, STYLE_ID, copyPrTitleStyles);
 
     const titleHeading = await waitForElement(() => findPRTitleElement(), { timeoutMs: 5000 });
-    const titleContainer = titleHeading.parentElement ?? titleHeading;
-    titleContainer.classList.add(TITLE_CONTAINER_CLASS);
+    const titleContainer = resolveButtonContainer(titleHeading);
 
     if (document.getElementById(BUTTON_ID)) {
       return () => removeInjected(document, INJECT_KEY);

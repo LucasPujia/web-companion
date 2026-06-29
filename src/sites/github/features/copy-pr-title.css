@@ -1,9 +1,4 @@
-.wc-pr-title-container {
-  align-items: center;
-}
-
 .wc-copy-pr-title-btn {
-  order: 2;
   cursor: pointer;
   min-width: fit-content;
   padding: 0 var(--control-medium-paddingInline-normal, .75rem);
