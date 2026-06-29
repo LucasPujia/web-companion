@@ -7,6 +7,7 @@ const LEVEL_ORDER: Record<LogLevel, number> = {
   error: 40
 };
 
+// Agregar el archivo a la Ignore-list de las DevTools para mostrar realmente quién llamó el log
 export class Logger {
   constructor(
     private readonly scope: string = '',

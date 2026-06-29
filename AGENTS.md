@@ -27,7 +27,8 @@ Every site module **must** have a `SITE.md` alongside its `index.ts` describing:
 - Each feature: what it does, which pages it activates on, and whether it's enabled by default.
 
 ## Development guide (Must follow)
-- **Do not** run verification checks for small changes (less than 100 lines/5 files)
+- **Do not** run verification checks for small changes (less than 100 lines/5 files).
+- This extension must not interfere unexpectedly with the user, so it **must not** block page load.
 
 ### Function Style Convention
 - Use `function` for top-level named utilities in a module (e.g., `resolveX`, `isX`, `buildX`).
