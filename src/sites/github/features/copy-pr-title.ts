@@ -94,22 +94,8 @@ export const copyPrTitleFeature: Feature = {
 
     applyStyles(document, STYLE_ID, copyPrTitleStyles);
 
-    const titleHeading = await waitForElement(() => findPRTitleElement(), { timeoutMs: 5000 });
-    const titleContainer = resolveButtonContainer(titleHeading);
-
-    if (document.getElementById(BUTTON_ID)) {
-      return () => removeInjected(document, INJECT_KEY);
-    }
-
-    const button = injectOnce(titleContainer, INJECT_KEY, () => {
-      const element = createElement('button', BUTTON_ID);
-      element.type = 'button';
-      element.textContent = '📋 Copy';
-      element.classList.add(BUTTON_CLASS);
-      return element;
-    });
-
-    const onClick = async (): Promise<void> => {
+    const onClick = async (event: Event): Promise<void> => {
+      const button = event.currentTarget as HTMLButtonElement;
       const title = findPRTitleElement()?.textContent?.trim();
       if (!title) return;
 
@@ -123,10 +109,42 @@ export const copyPrTitleFeature: Feature = {
       }, 1200);
     };
 
-    button.addEventListener('click', onClick);
+    const insertCopyButton = async (): Promise<void> => {
+      const titleHeading = await waitForElement(() => findPRTitleElement(), { timeoutMs: 5000 });
+      const titleContainer = resolveButtonContainer(titleHeading);
+      const button = injectOnce(titleContainer, INJECT_KEY, () => {
+        const element = createElement('button', BUTTON_ID);
+        element.type = 'button';
+        element.textContent = '📋 Copy';
+        element.classList.add(BUTTON_CLASS);
+        return element;
+      });
+
+      if (!button.dataset.wcCopyPrTitleBound) {
+        button.dataset.wcCopyPrTitleBound = 'true';
+        button.addEventListener('click', onClick);
+      }
+    };
+
+    insertCopyButton();
+
+    let isChecking = false;
+    const insertCopyButtonIfNeeded = (): void => {
+      if (isChecking || document.hidden || document.getElementById(BUTTON_ID)) {
+        return;
+      }
+
+      isChecking = true;
+      context.logger.debug('Checking for PR title element to insert copy button');
+      insertCopyButton().finally(() => isChecking = false);
+    };
+
+    const intervalId = window.setInterval(insertCopyButtonIfNeeded, 1000);
+    document.addEventListener('visibilitychange', insertCopyButtonIfNeeded);
 
     return () => {
-      button.removeEventListener('click', onClick);
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', insertCopyButtonIfNeeded);
       removeInjected(document, INJECT_KEY);
     };
   }

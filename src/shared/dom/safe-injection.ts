@@ -50,7 +50,5 @@ export const injectOnce = (
 export const removeInjected = (parent: ParentNode, key: string): void => {
   const selector = `[${ATTRIBUTE}="${key}"]`;
   const existing = parent.querySelector(selector);
-  if (existing) {
-    existing.remove();
-  }
+  if (existing) existing.remove();
 };
