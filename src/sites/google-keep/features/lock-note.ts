@@ -6,6 +6,7 @@ const LOCK_LABEL = '\u{1F512}';
 const UNLOCK_LABEL = '\u{1F513}';
 const LOCK_EXPANDED_MIN_WIDTH = '1000px';
 const LOCK_STORAGE_KEY_PREFIX = 'wc.keep.note.lock.';
+const LOCKABLE_HASH_REGEX = /#(?:NOTE|LIST)\/([^/?#]+)/;
 
 const PIN_BUTTON_SELECTOR = [
   '[aria-label="Dejar de fijar la nota"]',
@@ -28,11 +29,11 @@ const BUTTON_STYLES: Partial<CSSStyleDeclaration> = {
 };
 
 function isNoteUrl(url: URL): boolean {
-  return url.hostname === 'keep.google.com' && url.hash.includes('#NOTE/');
+  return url.hostname === 'keep.google.com' && LOCKABLE_HASH_REGEX.test(url.hash);
 }
 
 function resolveNoteId(url: URL): string | null {
-  const match = url.hash.match(/#NOTE\/([^/?#]+)/);
+  const match = url.hash.match(LOCKABLE_HASH_REGEX);
   return match?.[1] ?? null;
 }
 
@@ -251,6 +252,7 @@ export const lockNoteFeature: Feature = {
 
       const targetElement = target instanceof Element ? target : target.parentElement;
       if (targetElement?.closest(`.${EXTENSION_ELEMENT_CLASS}`)) return;
+      if (targetElement?.closest('[aria-haspopup="true"]')) return;
 
       event.preventDefault();
       event.stopPropagation();
