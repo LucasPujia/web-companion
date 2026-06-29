@@ -10,7 +10,7 @@ declare const __DEBUG__: boolean;
 
 export const startExtension = async (registry: SiteRegistryEntry[]): Promise<DestroyFn> => {
   const logLevel = __DEBUG__ ? 'debug' : 'info';
-  const logger = new Logger('extension', logLevel);
+  const logger = new Logger('', logLevel);
   
   logger.debug('Extension starting');
   const storage = new ExtensionStorage();
