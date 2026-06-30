@@ -1,0 +1,7 @@
+.wc-hide-pr-imports-btn {
+  margin-right: 0.5rem;
+}
+
+tr.wc-hidden-import-row {
+  display: none !important;
+}
