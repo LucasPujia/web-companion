@@ -29,6 +29,20 @@ Every site module **must** have a `SITE.md` alongside its `index.ts` describing:
 ## Development guide (Must follow)
 - **Do not** run verification checks for small changes (less than 100 lines/5 files).
 - This extension must not interfere unexpectedly with the user, so it **must not** block page load.
+- **Do not** 
+
+### Code formatting
+- Inline short if statements, without braces. Example:
+```javascript
+// YES
+if (shortCondition) return defaultValue;
+if (shortCondition) doSomething();
+
+// NO
+if (shortCondition) {
+    return defaultValue;
+}
+```
 
 ### Function Style Convention
 - Use `function` for top-level named utilities in a module (e.g., `resolveX`, `isX`, `buildX`).
