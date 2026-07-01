@@ -1,5 +1,5 @@
 import type { Feature } from '@core/types';
-import { applyStyles, createElement, injectOnce, removeInjected } from '@shared/index';
+import { applyStyles, createElement, initializeRecurringInjectedButton } from '@shared/index';
 import styles from './proteccionism.css?raw';
 
 const BUTTON_ID = 'wc-hide-pr-imports-btn';
@@ -15,7 +15,7 @@ function matchesPullRequestFilesView(url: URL): boolean {
 
 function findToolbarContainer(): HTMLElement | undefined {
   const copilotSpan = Array.from(document.querySelectorAll('span')).find((span) => {
-    return span.textContent.includes('Open Copilot panel')
+    return span.textContent?.includes('Open Copilot panel');
   });
 
   if (copilotSpan) {
@@ -89,58 +89,37 @@ export const proteccionismFeature: Feature = {
     let hiddenCount = countImportRows();
     let lastRowCount = getCodeRows().length;
 
-    const updateButtonLabel = (): void => {
-      const button = document.getElementById(BUTTON_ID) as HTMLButtonElement | null;
-      if (!button) return;
-
-      button.textContent = getButtonLabel(importsHidden, hiddenCount);
+    const refreshView = (): void => {
+      const currentRowCount = getCodeRows().length;
+      if (currentRowCount !== lastRowCount) {
+        lastRowCount = currentRowCount;
+        hiddenCount = importsHidden ? hideImportRows() : countImportRows();
+      }
     };
 
-    const insertToggleButton = (): void => {
-      const toolbar = findToolbarContainer();
-      if (!toolbar) return;
-
-      const button = injectOnce(toolbar, INJECT_KEY, () => {
-        const element = createElement('button', BUTTON_ID);
-        element.type = 'button';
-        element.className = `Button Button--secondary Button--small d-inline-flex ${BUTTON_CLASS}`;
-        return element;
-      }, 'prepend') as HTMLButtonElement;
-
-      if (button.dataset.wcBound !== 'true') {
-        button.dataset.wcBound = 'true';
+    return initializeRecurringInjectedButton({
+      injectKey: INJECT_KEY,
+      strategy: 'prepend',
+      refreshView: refreshView,
+      locateContainer: findToolbarContainer,
+      createButton: () => {
+        const button = createElement('button', BUTTON_ID);
+        button.type = 'button';
+        button.className = `Button Button--secondary Button--small d-inline-flex ${BUTTON_CLASS}`;
         button.addEventListener('click', () => {
           importsHidden = !importsHidden;
           hiddenCount = importsHidden ? hideImportRows() : countImportRows();
 
           if (!importsHidden) showImportRows();
 
-          updateButtonLabel();
+          button.textContent = getButtonLabel(importsHidden, hiddenCount);
         });
-      }
-
-      updateButtonLabel();
-    };
-
-    const refreshView = (): void => {
-      if (!document.getElementById(BUTTON_ID)) insertToggleButton();
-      if (!document.getElementById(BUTTON_ID)) return;
-
-      const currentRowCount = getCodeRows().length;
-      if (currentRowCount !== lastRowCount) {
-        lastRowCount = currentRowCount;
-        hiddenCount = importsHidden ? hideImportRows() : countImportRows();
-        updateButtonLabel();
-      }
-    };
-
-    refreshView();
-    const refreshIntervalId = window.setInterval(refreshView, 1500);
-
-    return () => {
-      window.clearInterval(refreshIntervalId);
-      showImportRows();
-      removeInjected(document, INJECT_KEY);
-    };
+        return button;
+      },
+      refreshButton: (button) => {
+        button.textContent = getButtonLabel(importsHidden, hiddenCount);
+      },
+      cleanup: showImportRows
+    });
   }
 };
