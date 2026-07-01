@@ -1,3 +1,4 @@
+import type { FeatureContext } from '@core/types';
 import { injectOnce, removeInjected } from './safe-injection';
 
 export interface RecurringInjectedButtonOptions {
@@ -12,21 +13,24 @@ export interface RecurringInjectedButtonOptions {
   intervalMs?: number;
 }
 
-export function initializeRecurringInjectedButton(options: RecurringInjectedButtonOptions): () => void {
+export function initializeRecurringInjectedButton(options: RecurringInjectedButtonOptions, context: FeatureContext): () => void {
   let isRefreshRunning = false;
 
   function ensureButtonMounted(): HTMLButtonElement | undefined {
     const container = options.locateContainer();
-    if (!container) return;
+    if (!container) {
+      context.logger.debug('Container not found');
+      return;
+    }
 
-    const button = injectOnce(container, options.injectKey, options.createButton, options.strategy) as HTMLButtonElement;
+    const button = injectOnce(container, options.injectKey, options.createButton, context, options.strategy) as HTMLButtonElement;
 
     options.refreshButton?.(button);
     return button;
   }
 
   function refreshView(): void {
-    if (isRefreshRunning || !options.shouldRefreshView?.()) return;
+    if (isRefreshRunning || options.shouldRefreshView?.() === false) return;
 
     isRefreshRunning = true;
     try {
@@ -40,6 +44,7 @@ export function initializeRecurringInjectedButton(options: RecurringInjectedButt
   refreshView();
   const intervalId = window.setInterval(refreshView, options.intervalMs ?? 1000);
 
+  // TODO: sacarlo de acá
   return () => {
     window.clearInterval(intervalId);
     options.cleanup?.();
