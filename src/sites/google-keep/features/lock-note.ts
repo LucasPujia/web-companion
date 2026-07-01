@@ -10,6 +10,7 @@ const LOCKABLE_HASH_REGEX = /#(?:NOTE|LIST)\/([^/?#]+)/;
 
 const PIN_BUTTON_SELECTOR = [
   '[aria-label="Dejar de fijar la nota"]',
+  '[aria-label="Desfijar nota"]',
   '[aria-label="Fijar la nota"]',
   '[aria-label="Unpin note"]',
   '[aria-label="Pin note"]'
@@ -166,7 +167,7 @@ export const lockNoteFeature: Feature = {
       lockedNote.dataset.wcKeepLocked = 'true';
 
       const lockStyle = createElement('style', LOCK_STYLE_ID);
-      lockStyle.textContent = '[data-wc-keep-locked] [data-ri="0"] { font-size: 14pt !important; }';
+      lockStyle.textContent = '[data-wc-keep-locked] span { font-size: 14pt !important; }';
       document.head.append(lockStyle);
 
       persistLockState(noteId, true);
@@ -178,14 +179,15 @@ export const lockNoteFeature: Feature = {
     function syncLockButton(): void {
       const currentUrl = new URL(window.location.href);
       if (!isNoteUrl(currentUrl)) {
+        context.logger.debug('Not a note URL, unlocking note and destroying lock button');
         unlockNote();
         destroyLockButton();
         return;
       }
 
-      const currentNoteId = resolveNoteId(currentUrl);
       const pinButton = resolveOpenPinButton();
       if (!pinButton || !pinButton.parentElement) {
+        context.logger.debug('Pin button not found, unlocking note and destroying lock button');
         destroyLockButton();
         return;
       }
@@ -216,10 +218,11 @@ export const lockNoteFeature: Feature = {
       }
 
       if (isDisconnected(lockedNote)) lockedNote = null;
-
-      console.log('Syncing lock button. Current note ID:', currentNoteId, 'Locked note ID:', lockedNoteId, 'Locked note:', lockedNote);
+      
+      const currentNoteId = resolveNoteId(currentUrl);
+      context.logger.debug(`Syncing lock button. Current note ID: ${currentNoteId}, Locked note ID: ${lockedNoteId}, Locked note: ${lockedNote}`);
       if (!lockedNote && currentNoteId && isPersistedLocked(currentNoteId)) {
-        console.log('Restoring lock state for note:', currentNoteId);
+        context.logger.debug(`Restoring lock state for note: ${currentNoteId}`);
         lockNote(pinButton);
       }
 
