@@ -1,5 +1,5 @@
 import type { FeatureContext } from '@core/types';
-import { injectOnce, removeInjected } from './safe-injection';
+import { injectOnce } from './safe-injection';
 
 export interface RecurringInjectedButtonOptions {
   injectKey: string;
@@ -7,13 +7,11 @@ export interface RecurringInjectedButtonOptions {
   createButton: () => HTMLButtonElement;
   refreshButton?: (button: HTMLButtonElement) => void;
   refreshView?: () => void;
-  shouldRefreshView?: () => boolean;
-  cleanup?: () => void;
   strategy?: 'append' | 'prepend';
   intervalMs?: number;
 }
 
-export function initializeRecurringInjectedButton(options: RecurringInjectedButtonOptions, context: FeatureContext): () => void {
+export function initializeRecurringInjectedButton(options: RecurringInjectedButtonOptions, context: FeatureContext): number {
   let isRefreshRunning = false;
 
   function ensureButtonMounted(): HTMLButtonElement | undefined {
@@ -30,7 +28,7 @@ export function initializeRecurringInjectedButton(options: RecurringInjectedButt
   }
 
   function refreshView(): void {
-    if (isRefreshRunning || options.shouldRefreshView?.() === false) return;
+    if (isRefreshRunning || document.hidden) return;
 
     isRefreshRunning = true;
     try {
@@ -42,12 +40,6 @@ export function initializeRecurringInjectedButton(options: RecurringInjectedButt
   }
 
   refreshView();
-  const intervalId = window.setInterval(refreshView, options.intervalMs ?? 1000);
 
-  // TODO: sacarlo de acá
-  return () => {
-    window.clearInterval(intervalId);
-    options.cleanup?.();
-    removeInjected(document, options.injectKey);
-  };
+  return window.setInterval(refreshView, options.intervalMs ?? 1000);
 }

@@ -1,5 +1,5 @@
 import type { Feature } from '@core/types';
-import { applyStyles, createElement, initializeRecurringInjectedButton } from '@shared/index';
+import { applyStyles, createElement, initializeRecurringInjectedButton, removeInjected } from '@shared/index';
 import styles from './proteccionism.css?raw';
 
 const BUTTON_ID = 'wc-hide-pr-imports-btn';
@@ -96,8 +96,7 @@ export const proteccionismFeature: Feature = {
         hiddenCount = importsHidden ? hideImportRows() : countImportRows();
       }
     };
-
-    context.addCleanup(initializeRecurringInjectedButton({
+    const intervalId = initializeRecurringInjectedButton({
       injectKey: INJECT_KEY,
       strategy: 'prepend',
       refreshView: refreshView,
@@ -119,7 +118,12 @@ export const proteccionismFeature: Feature = {
       refreshButton: (button) => {
         button.textContent = getButtonLabel(importsHidden, hiddenCount);
       },
-      cleanup: showImportRows
-    }, context));
+    }, context)
+
+    context.addCleanup(() => {
+      showImportRows();
+      removeInjected(document, INJECT_KEY);
+      window.clearInterval(intervalId);
+    });
   }
 };

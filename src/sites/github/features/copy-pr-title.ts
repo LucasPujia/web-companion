@@ -1,5 +1,5 @@
 import type { Feature } from '@core/types';
-import { applyStyles, createElement, initializeRecurringInjectedButton } from '@shared/index';
+import { applyStyles, createElement, initializeRecurringInjectedButton, removeInjected } from '@shared/index';
 import copyPrTitleStyles from './copy-pr-title.css?raw';
 
 const BUTTON_ID = 'wc-copy-pr-title-btn';
@@ -108,10 +108,8 @@ export const copyPrTitleFeature: Feature = {
         button.textContent = '📋 Copy';
       }, 1200);
     };
-
-    context.addCleanup(initializeRecurringInjectedButton({
+    const intervalId = initializeRecurringInjectedButton({
       injectKey: INJECT_KEY,
-      shouldRefreshView: () => !document.hidden,
       locateContainer: () => {
         const titleHeading = findPRTitleElement();
         if (!titleHeading) return;
@@ -126,6 +124,11 @@ export const copyPrTitleFeature: Feature = {
         button.addEventListener('click', onClick);
         return button;
       }
-    }, context));
+    }, context)
+
+    context.addCleanup(() => {
+      removeInjected(document, INJECT_KEY);
+      window.clearInterval(intervalId);
+    });
   }
 };
