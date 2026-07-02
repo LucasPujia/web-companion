@@ -109,7 +109,7 @@ export const copyPrTitleFeature: Feature = {
       }, 1200);
     };
 
-    return initializeRecurringInjectedButton({
+    context.addCleanup(initializeRecurringInjectedButton({
       injectKey: INJECT_KEY,
       shouldRefreshView: () => !document.hidden,
       locateContainer: () => {
@@ -126,6 +126,6 @@ export const copyPrTitleFeature: Feature = {
         button.addEventListener('click', onClick);
         return button;
       }
-    });
+    }, context));
   }
 };

@@ -1,3 +1,5 @@
+import type { FeatureContext } from "@core/types";
+
 const ATTRIBUTE = 'data-web-companion-key';
 export const EXTENSION_ELEMENT_CLASS = 'wc-element';
 
@@ -25,6 +27,7 @@ export const injectOnce = (
   parent: Element,
   key: string,
   factory: () => HTMLElement,
+  context?: FeatureContext,
   strategy: 'append' | 'prepend' = 'append'
 ): HTMLElement => {
   const selector = `[${ATTRIBUTE}="${key}"]`;
@@ -33,6 +36,8 @@ export const injectOnce = (
   if (existing) {
     return existing as HTMLElement;
   }
+  
+  context?.logger.debug(`Injecting element with key: ${key}`);
 
   const element = factory();
   markExtensionElement(element);

@@ -275,7 +275,7 @@ export const lockNoteFeature: Feature = {
 
     scheduleSync();
 
-    return () => {
+    context.addCleanup(() => {
       document.removeEventListener('pointerdown', handleClickOutsideNote, true);
       document.removeEventListener('click', handleClickOutsideNote, true);
       document.removeEventListener('pointerdown', onGlobalPointer, true);
@@ -283,6 +283,6 @@ export const lockNoteFeature: Feature = {
       if (syncRafId) window.cancelAnimationFrame(syncRafId);
       unlockNote({ persistState: false });
       destroyLockButton();
-    };
+    });
   }
 };

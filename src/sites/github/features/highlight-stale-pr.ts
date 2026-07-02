@@ -12,7 +12,7 @@ export const highlightStalePrFeature: Feature = {
   },
   initialize() {
     if (document.getElementById(STYLE_ID)) {
-      return () => removeInjected(document, STYLE_KEY);
+      return;
     }
 
     const style = createElement('style', STYLE_ID); 
@@ -24,7 +24,8 @@ export const highlightStalePrFeature: Feature = {
       }
     `;
     document.head.append(style);
-
-    return () => removeInjected(document, STYLE_KEY);
+  },
+  async destroy() {
+    removeInjected(document, STYLE_KEY);
   }
 };

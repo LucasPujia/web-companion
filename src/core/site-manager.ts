@@ -1,7 +1,6 @@
 import { CleanupBag } from '@shared/index';
 
 import type {
-  DestroyFn,
   Feature,
   FeatureContext,
   SiteContext,
@@ -14,9 +13,8 @@ import type { SettingsService } from './settings';
 interface ActiveSite {
   module: SiteModule;
   context: SiteContext;
-  siteCleanup?: DestroyFn;
-  featureCleanups: CleanupBag;
-  initializedFeatures: Map<string, { feature: Feature; context: FeatureContext }>;
+  siteCleanups: CleanupBag;
+  initializedFeatures: Map<string, { feature: Feature; context: FeatureContext; cleanups: CleanupBag }>;
 }
 
 export class SiteManager {
@@ -108,22 +106,21 @@ export class SiteManager {
     }
 
     const siteLogger = this.logger.child(site.id);
+    const siteCleanups = new CleanupBag();
     const siteContext: SiteContext = {
       url,
-      logger: siteLogger
+      logger: siteLogger,
+      addCleanup: (cleanup) => siteCleanups.add(cleanup)
     };
 
     const active: ActiveSite = {
       module: site,
       context: siteContext,
-      featureCleanups: new CleanupBag(),
+      siteCleanups,
       initializedFeatures: new Map()
     };
 
-    const siteCleanup = await site.initialize?.(siteContext);
-    if (siteCleanup) {
-      active.siteCleanup = siteCleanup;
-    }
+    await site.initialize?.(siteContext);
 
     for (const feature of site.features) {
       if (feature.matches && !feature.matches(url)) {
@@ -140,23 +137,23 @@ export class SiteManager {
         continue;
       }
 
+      const featureCleanups = new CleanupBag();
       const featureContext: FeatureContext = {
         siteId: site.id,
         url,
-        logger: siteLogger.child(feature.id)
+        logger: siteLogger.child(feature.id),
+        addCleanup: (cleanup) => featureCleanups.add(cleanup)
       };
 
       try {
-        const cleanup = await feature.initialize(featureContext);
-        if (cleanup) {
-          active.featureCleanups.add(cleanup);
-        }
+        await feature.initialize(featureContext);
       } catch (error: unknown) {
         const err = error instanceof Error ? error : new Error(String(error));
         active.context.logger.error('Error initializing feature', { featureId: feature.id, error: err });
+        await featureCleanups.flush();
         continue;
       }
-      active.initializedFeatures.set(feature.id, { feature, context: featureContext });
+      active.initializedFeatures.set(feature.id, { feature, context: featureContext, cleanups: featureCleanups });
       active.context.logger.debug('Feature initialized:', feature.id);
     }
 
@@ -170,6 +167,7 @@ export class SiteManager {
       const existing = active.initializedFeatures.get(feature.id);
 
       if (!matches && existing) {
+        await existing.cleanups.flush();
         await existing.feature.destroy?.();
         active.initializedFeatures.delete(feature.id);
         continue;
@@ -189,23 +187,23 @@ export class SiteManager {
         continue;
       }
 
+      const featureCleanups = new CleanupBag();
       const featureContext: FeatureContext = {
         siteId: active.module.id,
         url,
-        logger: active.context.logger.child(feature.id)
+        logger: active.context.logger.child(feature.id),
+        addCleanup: (cleanup) => featureCleanups.add(cleanup)
       };
 
       try {
-        const cleanup = await feature.initialize(featureContext);
-        if (cleanup) {
-          active.featureCleanups.add(cleanup);
-        }
+        await feature.initialize(featureContext);
       } catch (error: unknown) {
         const err = error instanceof Error ? error : new Error(String(error));
         active.context.logger.error('Error initializing feature', { featureId: feature.id, error: err });
+        await featureCleanups.flush();
         continue;
       }
-      active.initializedFeatures.set(feature.id, { feature, context: featureContext });
+      active.initializedFeatures.set(feature.id, { feature, context: featureContext, cleanups: featureCleanups });
     }
   }
 
@@ -216,12 +214,12 @@ export class SiteManager {
     }
 
     for (const featureState of active.initializedFeatures.values()) {
+      await featureState.cleanups.flush();
       await featureState.feature.destroy?.();
     }
 
-    await active.featureCleanups.flush();
+    await active.siteCleanups.flush();
     await active.module.destroy?.();
-    await active.siteCleanup?.();
 
     this.activeSites.delete(siteId);
     this.logger.debug('Destroyed site module', { siteId });

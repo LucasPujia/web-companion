@@ -97,7 +97,7 @@ export const proteccionismFeature: Feature = {
       }
     };
 
-    return initializeRecurringInjectedButton({
+    context.addCleanup(initializeRecurringInjectedButton({
       injectKey: INJECT_KEY,
       strategy: 'prepend',
       refreshView: refreshView,
@@ -120,6 +120,6 @@ export const proteccionismFeature: Feature = {
         button.textContent = getButtonLabel(importsHidden, hiddenCount);
       },
       cleanup: showImportRows
-    });
+    }, context));
   }
 };

@@ -26,8 +26,8 @@ export const bookmarksDirectLinkFeature: Feature = {
 
     button.addEventListener('click', onClick);
 
-    return () => {
+    context.addCleanup(() => {
       button.removeEventListener('click', onClick);
-    };
+    });
   }
 };
