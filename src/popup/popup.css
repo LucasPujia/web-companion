@@ -1,0 +1,90 @@
+:root{
+  --bg: #ffffff;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --surface: #f8fafc;
+  --border: #e6eefc;
+  --radius: 10px;
+}
+
+body, html {
+  margin:0;
+  padding:0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+
+.wc-popup {
+  min-width: 320px;
+  padding: 14px;
+  background: linear-gradient(180deg, var(--bg), #fbfdff);
+}
+
+.card {
+  background: var(--bg);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgba(38,59,84,0.06);
+  border: 1px solid var(--border);
+  padding: 12px;
+}
+
+h1 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+}
+
+.site {
+  padding: 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
+  border: 1px solid rgba(37,99,235,0.06);
+  box-shadow: 0 4px 12px rgba(16,24,40,0.04);
+}
+
+.site + .site { margin-top: 12px; }
+
+.site-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.site-title { display:flex; align-items:center; gap:8px; }
+
+.site-title .name { font-weight: 600; }
+
+.feature-list { margin-top:8px; padding-left:6px; }
+
+.feature { padding:10px 8px; display:flex; align-items:center; justify-content:space-between; border-radius:8px; margin:6px 0; }
+
+.feature .left { display:flex; align-items:center; gap:8px; }
+
+.chev { display:inline-block; transform: rotate(0deg); transition: transform .18s ease, opacity .12s; color:var(--muted); }
+.chev.open { transform: rotate(90deg); color:var(--accent); }
+
+.muted { color:var(--muted); opacity:0.7 }
+
+.site input[type="checkbox"], .feature input[type="checkbox"]{ width:18px; height:18px; }
+
+.site[aria-disabled="true"], .site.disabled { opacity: 0.6; filter: grayscale(20%); }
+.feature.disabled { opacity: 0.6; filter: grayscale(12%); }
+
+.chev { display:inline-block; transform: rotate(0deg); transition: transform .18s ease, opacity .12s; color:var(--muted); font-size:12px }
+.chev.open { transform: rotate(90deg); color:var(--accent); }
+
+/* Toggle styles */
+.toggle { width:42px; height:24px; background: #eef2ff; border-radius: 999px; border: 1px solid rgba(16,24,40,0.04); padding:2px; display:inline-flex; align-items:center; cursor:pointer; position:relative; }
+.toggle.toggled { background: var(--accent); color: #fff; }
+.toggle.toggled .knob { transform: translateX(18px); }
+.toggle:disabled { opacity: 0.6; cursor: not-allowed; }
+.toggle .knob { width:18px; height:18px; background: #fff; border-radius:50%; box-shadow: 0 2px 6px rgba(16,24,40,0.12); transition: transform .18s cubic-bezier(.2,.8,.2,1); margin-left:2px }
+
+/* Improve spacing for names */
+.site-title .name { margin-left: 8px; }
+.feature-name { margin-left: 8px; }
+
+input[type="checkbox"]{ width:16px; height:16px; }
+
+.feature-config { padding:8px 12px; background:var(--surface); border-radius:6px; margin-top:6px; border:1px solid #eef6ff; }
+
+.small { font-size:12px; color:var(--muted); }
