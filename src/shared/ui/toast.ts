@@ -24,9 +24,7 @@ const VARIANT_CLASS: Record<ToastVariant, string> = {
 };
 
 function ensureStyles(doc: Document): void {
-  if (doc.getElementById(STYLE_ID)) {
-    return;
-  }
+  if (doc.getElementById(STYLE_ID)) return;
 
   const style = createElement('style', STYLE_ID);
   style.textContent = toastStyles;
@@ -56,7 +54,6 @@ export function showToast(options: ShowToastOptions): ToastHandle {
 
   const toast = createElement('div');
   toast.className = `wc-toast ${VARIANT_CLASS[variant]}`;
-  toast.setAttribute('role', variant === 'error' ? 'alert' : 'status');
 
   const message = createElement('div');
   message.className = 'wc-toast__message';
@@ -84,7 +81,6 @@ export function showToast(options: ShowToastOptions): ToastHandle {
     const closeButton = createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'wc-toast__close';
-    closeButton.setAttribute('aria-label', 'Close notification');
     closeButton.textContent = 'x';
     closeButton.addEventListener('click', remove);
     toast.append(closeButton);

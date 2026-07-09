@@ -1,4 +1,3 @@
-// Preact is used via JSX runtime; no default React import needed
 import type { SiteModule } from '@core/types';
 import FeatureItem from './FeatureItem';
 import Arrow from './Arrow';
@@ -19,28 +18,28 @@ export default function SiteItem({ site, expanded, expandedFeatures, toggleSite,
   const module = site.module;
 
   return (
-    <div className={site.enabled ? 'site' : 'site disabled'} aria-disabled={!site.enabled}>
-      <div className="site-header">
+    <div className={site.enabled ? 'site' : 'site disabled'}>
+      <div className="site-header" onClick={() => toggleExpandSite(module.id)}>
         <div className="site-title">
           <Toggle checked={site.enabled} onChange={async (v) => await toggleSite(module.id, v)} />
           <div className="name">{module.name}</div>
         </div>
 
-        <button type="button" aria-label="toggle-site" className="chev-btn" onClick={() => toggleExpandSite(module.id)}>
+        <span className="chev-btn">
           <Arrow open={Boolean(expanded)} />
-        </button>
+        </span>
       </div>
 
       {expanded && (
         <div className="feature-list">
-          {(module.features ?? []).map((f) => (
+          {(module.features ?? []).map((feature) => (
             <FeatureItem
-              key={f.id}
+              key={feature.id}
               siteId={module.id}
-              feature={f}
-              enabled={Boolean(site.featuresEnabled[f.id])}
-              expanded={Boolean(expandedFeatures[module.id]?.[f.id])}
-              hasConfig={Boolean((f as any).config?.fields?.length)}
+              feature={feature}
+              enabled={Boolean(site.featuresEnabled[feature.id])}
+              expanded={Boolean(expandedFeatures[module.id]?.[feature.id])}
+              hasConfig={Boolean(feature.config?.fields?.length)}
               onToggleFeature={(featureId, enabled) => toggleFeature(module.id, featureId, enabled)}
               onToggleExpand={(featureId) => toggleExpandFeature(module.id, featureId)}
               humanize={humanize}

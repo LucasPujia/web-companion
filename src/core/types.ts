@@ -65,7 +65,6 @@ export interface ExtensionSettings {
   sites: Record<string, SiteState>;
 }
 
-// Centralized IDs and config keys for sites and features
 export enum SiteId {
   GitHub = 'github',
   GoogleKeep = 'googleKeep',

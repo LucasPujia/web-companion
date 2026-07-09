@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { Feature } from '@core/types';
+import type { Feature, SiteId } from '@core/types';
 import Arrow from './Arrow';
 import Toggle from './Toggle';
 import { ExtensionStorage } from '@core/storage';
@@ -9,7 +9,7 @@ const storage = new ExtensionStorage();
 const settings = new SettingsService(storage);
 
 interface Props {
-  siteId: string;
+  siteId: SiteId;
   feature: Feature;
   enabled: boolean;
   expanded: boolean;
@@ -27,10 +27,8 @@ export default function FeatureItem({ siteId, feature, enabled, expanded, hasCon
     (async () => {
       if (!feature.config?.fields?.length) return;
       const vals: Record<string, unknown> = {};
-      for (const f of feature.config.fields) {
-        // load persisted value or fallback to default
-        const v = await settings.getSiteSetting(siteId, f.id, f.default as any);
-        vals[f.id] = v;
+      for (const field of feature.config.fields) {
+        vals[field.id] = await settings.getSiteSetting(siteId, field.id, field.default);
       }
       if (mounted) setFieldValues(vals);
     })();
@@ -38,20 +36,13 @@ export default function FeatureItem({ siteId, feature, enabled, expanded, hasCon
   }, [feature, siteId]);
   return (
     <div>
-      <div className={enabled ? 'feature' : 'feature disabled'}>
+      <div className={enabled ? 'feature' : 'feature disabled'} onClick={() => { if (hasConfig) onToggleExpand(feature.id); }}>
         <div className="left">
-          <Toggle checked={Boolean(enabled)} onChange={async (v) => await onToggleFeature(feature.id, v)} />
+          <Toggle checked={Boolean(enabled)} onChange={async (v) => onToggleFeature(feature.id, v)} />
           <div className="feature-name">{humanize(feature.id)}</div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => { if (hasConfig) onToggleExpand(feature.id); }}
-          className={hasConfig ? '' : 'muted'}
-          style={{ background: 'transparent', border: 'none' }}
-        >
-          <Arrow open={Boolean(expanded)} />
-        </button>
+        {hasConfig && <Arrow open={Boolean(expanded)} />}
       </div>
 
       {hasConfig && expanded && (
@@ -73,7 +64,7 @@ export default function FeatureItem({ siteId, feature, enabled, expanded, hasCon
                     type="text"
                     value={(fieldValues[fld.id] ?? '') as string}
                     onChange={async (e) => {
-                      const v = e.target.value;
+                      const v =( e.target as HTMLInputElement)?.value;
                       setFieldValues((prev) => ({ ...prev, [fld.id]: v }));
                       await settings.setSiteSetting(siteId, fld.id, v);
                     }}
