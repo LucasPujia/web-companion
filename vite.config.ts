@@ -21,7 +21,10 @@ export default defineConfig(({ mode }) => ({
   build: {
     target: 'es2022',
     outDir: 'dist',
-    emptyOutDir: true,
+    // When running multiple concurrent builds (main + content) we must not
+    // empty the output dir on each rebuild because the other watcher may
+    // have produced files (e.g. content.js). Keep it false to avoid races.
+    emptyOutDir: false,
     sourcemap: mode === 'development' ? 'inline' : false,
     rollupOptions: {
       input: {
