@@ -10,7 +10,12 @@ export default defineConfig(({ mode }) => ({
     alias: {
       '@core': fromRoot('./src/core'),
       '@shared': fromRoot('./src/shared'),
-      '@sites': fromRoot('./src/sites')
+      '@sites': fromRoot('./src/sites'),
+      // Preact compat aliases (use Preact instead of React to reduce bundle size)
+      'react': 'preact/compat',
+      'react-dom': 'preact/compat',
+      'react/jsx-runtime': 'preact/jsx-runtime',
+      'react/jsx-dev-runtime': 'preact/jsx-dev-runtime'
     }
   },
   build: {
