@@ -36,10 +36,10 @@ export default function FeatureItem({ siteId, feature, enabled, expanded, hasCon
   }, [feature, siteId]);
   return (
     <div>
-      <div className={enabled ? 'feature' : 'feature disabled'} onClick={() => { if (hasConfig) onToggleExpand(feature.id); }}>
+      <div className={enabled ? 'feature no-select' : 'feature disabled no-select'} onClick={() => { if (hasConfig) onToggleExpand(feature.id); }}>
         <div className="left">
           <Toggle checked={Boolean(enabled)} onChange={async (v) => onToggleFeature(feature.id, v)} />
-          <div className="feature-name">{humanize(feature.id)}</div>
+          <div className="feature-name no-select">{humanize(feature.id)}</div>
         </div>
 
         {hasConfig && <Arrow open={Boolean(expanded)} />}

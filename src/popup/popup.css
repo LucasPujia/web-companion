@@ -50,6 +50,25 @@ h1 {
   gap:8px;
 }
 
+/* Prevent accidental text selection when clicking the header/feature rows */
+/* Utility class to prevent accidental text selection on clickable rows */
+.no-select {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Allow text selection inside configuration inputs/areas */
+.feature-config input,
+.feature-config textarea,
+.feature-config * {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  user-select: text !important;
+}
+
 .site-title { display:flex; align-items:center; gap:8px; }
 
 .site-title .name { font-weight: 600; }

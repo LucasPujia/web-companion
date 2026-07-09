@@ -9,7 +9,7 @@ export default function Toggle({ checked, onChange, disabled }: Props) {
     <button
       type="button"
       disabled={disabled}
-      className={checked ? 'toggle toggled' : 'toggle'}
+      className={checked ? 'toggle toggled no-select' : 'toggle no-select'}
       onClick={(e) => {
         // prevent parent row click handlers from also toggling
         e.stopPropagation();

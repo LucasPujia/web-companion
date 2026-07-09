@@ -19,8 +19,8 @@ export default function SiteItem({ site, expanded, expandedFeatures, toggleSite,
 
   return (
     <div className={site.enabled ? 'site' : 'site disabled'}>
-      <div className="site-header" onClick={() => toggleExpandSite(module.id)}>
-        <div className="site-title">
+      <div className="site-header no-select" onClick={() => toggleExpandSite(module.id)}>
+        <div className="site-title no-select">
           <Toggle checked={site.enabled} onChange={(enabled) => toggleSite(module.id, enabled)} />
           <div className="name">{module.name}</div>
         </div>
