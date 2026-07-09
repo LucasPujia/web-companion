@@ -1,4 +1,5 @@
 import type { SiteModule } from '@core/types';
+import { SiteId } from '@core/types';
 import { copyPrTitleFeature } from './features/copy-pr-title';
 import { highlightStalePrFeature } from './features/highlight-stale-pr';
 import { proteccionismFeature } from './features/proteccionism';
@@ -6,7 +7,7 @@ import { proteccionismFeature } from './features/proteccionism';
 const features = [copyPrTitleFeature, highlightStalePrFeature, proteccionismFeature];
 
 const githubSiteModule: SiteModule = {
-  id: 'github',
+  id: SiteId.GitHub,
   name: 'GitHub',
   features,
   enabledByDefault: true,

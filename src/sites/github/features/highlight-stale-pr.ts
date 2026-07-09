@@ -1,11 +1,12 @@
 import type { Feature } from '@core/types';
+import { FeatureId } from '@core/types';
 import { createElement, removeInjected } from '@shared/index';
 
 const STYLE_ID = 'wc-stale-pr-style';
 const STYLE_KEY = 'github-stale-pr-style';
 
 export const highlightStalePrFeature: Feature = {
-  id: 'highlightStalePullRequests',
+  id: FeatureId.HighlightStalePullRequests,
   enabledByDefault: true,
   matches(url) {
     return /\/pulls$/.test(url.pathname) || /\/issues$/.test(url.pathname);

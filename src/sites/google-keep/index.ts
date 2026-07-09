@@ -1,10 +1,11 @@
 import type { SiteModule } from '@core/types';
+import { SiteId } from '@core/types';
 import { lockNoteFeature } from './features/lock-note';
 
 const features = [lockNoteFeature];
 
 const googleKeepSiteModule: SiteModule = {
-  id: 'googleKeep',
+  id: SiteId.GoogleKeep,
   name: 'Google Keep',
   features,
   enabledByDefault: true,

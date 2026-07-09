@@ -1,4 +1,5 @@
 import type { Feature } from '@core/types';
+import { FeatureId } from '@core/types';
 import { createElement, EXTENSION_ELEMENT_CLASS, showSuccessToast } from '@shared/index';
 
 const LOCK_BUTTON_ID = 'wc-keep-lock-note-button';
@@ -53,7 +54,7 @@ function resolveOpenNote(pinButton: HTMLElement): HTMLElement | null {
 }
 
 export const lockNoteFeature: Feature = {
-  id: 'lockOpenNote',
+  id: FeatureId.LockOpenNote,
   enabledByDefault: true,
   matches(url) {
     return url.hostname === 'keep.google.com';

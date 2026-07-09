@@ -1,4 +1,4 @@
-import type { ExtensionSettings, SiteState } from './types';
+import type { ExtensionSettings, SiteState, SiteId } from './types';
 import type { ExtensionStorage } from './storage';
 
 const SETTINGS_KEY = 'web_companion_settings';
@@ -35,7 +35,7 @@ export class SettingsService {
   }
 
   async registerSiteDefaults(input: {
-    siteId: string;
+    siteId: SiteId;
     siteEnabledByDefault: boolean;
     defaultSiteSettings?: Record<string, unknown>;
     featureDefaults: Record<string, boolean>;
@@ -66,12 +66,12 @@ export class SettingsService {
     });
   }
 
-  async isSiteEnabled(siteId: string, enabledByDefault: boolean): Promise<boolean> {
+  async isSiteEnabled(siteId: SiteId, enabledByDefault: boolean): Promise<boolean> {
     const all = await this.getAll();
     return all.sites[siteId]?.enabled ?? enabledByDefault;
   }
 
-  async setSiteEnabled(siteId: string, enabled: boolean): Promise<void> {
+  async setSiteEnabled(siteId: SiteId, enabled: boolean): Promise<void> {
     await this.updateSettings((current) => {
       const existing = current.sites[siteId] ?? {
         enabled,
@@ -93,7 +93,7 @@ export class SettingsService {
   }
 
   async isFeatureEnabled(
-    siteId: string,
+    siteId: SiteId,
     featureId: string,
     enabledByDefault: boolean
   ): Promise<boolean> {
@@ -101,7 +101,7 @@ export class SettingsService {
     return all.sites[siteId]?.featureFlags[featureId] ?? enabledByDefault;
   }
 
-  async setFeatureEnabled(siteId: string, featureId: string, enabled: boolean): Promise<void> {
+  async setFeatureEnabled(siteId: SiteId, featureId: string, enabled: boolean): Promise<void> {
     await this.updateSettings((current) => {
       const existing = current.sites[siteId] ?? {
         enabled: true,
@@ -125,12 +125,12 @@ export class SettingsService {
     });
   }
 
-  async getSiteSetting<T>(siteId: string, key: string, fallback: T): Promise<T> {
+  async getSiteSetting<T>(siteId: SiteId, key: string, fallback: T): Promise<T> {
     const all = await this.getAll();
     return (all.sites[siteId]?.values[key] as T | undefined) ?? fallback;
   }
 
-  async setSiteSetting<T>(siteId: string, key: string, value: T): Promise<void> {
+  async setSiteSetting<T>(siteId: SiteId, key: string, value: T): Promise<void> {
     await this.updateSettings((current) => {
       const existing = current.sites[siteId] ?? {
         enabled: true,

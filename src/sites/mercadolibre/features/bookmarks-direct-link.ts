@@ -1,11 +1,12 @@
 import type { Feature } from '@core/types';
+import { FeatureId } from '@core/types';
 import { waitForElement } from '@shared/index';
 
 const SELECTOR = '#nav-header-menu > ul > li > a.option-bookmarks.bookmarks-widget.modeless-box-trigger';
 const BOOKMARKS_URL = 'https://myaccount.mercadolibre.com.ar/bookmarks/list';
 
 export const bookmarksDirectLinkFeature: Feature = {
-  id: 'bookmarksDirectLink',
+  id: FeatureId.BookmarksDirectLink,
   enabledByDefault: true,
   async initialize(context) {
     context.logger.debug('Initializing bookmarks direct link feature');

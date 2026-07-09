@@ -1,4 +1,5 @@
 import type { Feature } from '@core/types';
+import { FeatureId } from '@core/types';
 import { applyStyles, createElement, initializeRecurringInjectedButton, removeInjected } from '@shared/index';
 import copyPrTitleStyles from './copy-pr-title.css?raw';
 
@@ -84,7 +85,7 @@ async function copyText(text: string): Promise<void> {
 }
 
 export const copyPrTitleFeature: Feature = {
-  id: 'copyPrTitleButton',
+  id: FeatureId.CopyPrTitleButton,
   enabledByDefault: true,
   matches(url) {
     return /\/pull\//.test(url.pathname);

@@ -1,5 +1,8 @@
 import type { Feature } from '@core/types';
 import { applyStyles, createElement, initializeRecurringInjectedButton, removeInjected } from '@shared/index';
+import { SettingsService } from '@core/settings';
+import { ExtensionStorage } from '@core/storage';
+import { FeatureId, FeatureConfigKey } from '@core/types';
 import styles from './proteccionism.css?raw';
 
 const BUTTON_ID = 'wc-hide-pr-imports-btn';
@@ -77,16 +80,24 @@ function getButtonLabel(importsHidden: boolean, hiddenCount: number): string {
 }
 
 export const proteccionismFeature: Feature = {
-  id: 'Proteccionism',
+  id: FeatureId.Proteccionism,
   enabledByDefault: true,
+  config: {
+    fields: [
+      { id: FeatureConfigKey.HideByDefault, label: 'Hide imports by default', type: 'boolean', default: true }
+    ]
+  },
   matches: matchesPullRequestFilesView,
-  initialize(context) {
+  async initialize(context) {
     context.logger.debug('Initializing Proteccionism feature');
 
     applyStyles(document, STYLE_ID, styles);
 
-    let importsHidden = false;
-    let hiddenCount = countImportRows();
+    const settings = new SettingsService(new ExtensionStorage());
+    const hideByDefault = await settings.getSiteSetting<boolean>(context.siteId, FeatureConfigKey.HideByDefault, true);
+
+    let importsHidden = Boolean(hideByDefault);
+    let hiddenCount = importsHidden ? hideImportRows() : countImportRows();
     let lastRowCount = getCodeRows().length;
 
     const refreshView = (): void => {
