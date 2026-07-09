@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { SettingsService } from '@core/settings';
 import { ExtensionStorage } from '@core/storage';
 import { siteRegistry } from '@sites/registry';
-import type { SiteModule } from '@core/types';
+import type { SiteId, SiteModule } from '@core/types';
 import './popup.css';
 import SiteItem from './components/SiteItem';
 
@@ -57,13 +57,13 @@ export default function App(): JSX.Element {
     };
   }, []);
 
-  const toggleSite = async (siteId: string, enabled: boolean) => {
-    await settings.setSiteEnabled(siteId, enabled);
+  const toggleSite = async (siteId: SiteId | string, enabled: boolean) => {
+    await settings.setSiteEnabled(siteId as SiteId, enabled);
     setSites((s: SiteState[]) => s.map((x: SiteState) => (x.module.id === siteId ? { ...x, enabled } : x)));
   };
 
-  const toggleFeature = async (siteId: string, featureId: string, enabled: boolean) => {
-    await settings.setFeatureEnabled(siteId, featureId, enabled);
+  const toggleFeature = async (siteId: SiteId | string, featureId: string, enabled: boolean) => {
+    await settings.setFeatureEnabled(siteId as SiteId, featureId, enabled);
     setSites((s: SiteState[]) => s.map((x: SiteState) => x.module.id === siteId ? { ...x, featuresEnabled: { ...x.featuresEnabled, [featureId]: enabled } } : x));
   };
 

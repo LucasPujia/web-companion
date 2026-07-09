@@ -21,13 +21,11 @@ export default function SiteItem({ site, expanded, expandedFeatures, toggleSite,
     <div className={site.enabled ? 'site' : 'site disabled'}>
       <div className="site-header" onClick={() => toggleExpandSite(module.id)}>
         <div className="site-title">
-          <Toggle checked={site.enabled} onChange={async (v) => await toggleSite(module.id, v)} />
+          <Toggle checked={site.enabled} onChange={(enabled) => toggleSite(module.id, enabled)} />
           <div className="name">{module.name}</div>
         </div>
 
-        <span className="chev-btn">
-          <Arrow open={Boolean(expanded)} />
-        </span>
+        <Arrow open={Boolean(expanded)} />
       </div>
 
       {expanded && (
