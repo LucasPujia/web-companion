@@ -22,7 +22,8 @@ export const bookmarksDirectLinkFeature: Feature = {
       event.preventDefault();
       event.stopPropagation();
       const targetUrl = new URL(url, window.location.origin).href;
-      window.open(targetUrl, '_blank');
+      const target = (event.button === 1 || event.ctrlKey) ? '_blank' : '_self';
+      window.open(targetUrl, target);
     };
 
     button.addEventListener('click', onClick);
