@@ -1,0 +1,14 @@
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column .ghx-columns,
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column #ghx-column-headers,
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column .ghx-zone-overlay-table {
+  grid-template-columns: repeat(auto-fit, minmax(20px, 1fr)) !important;
+}
+
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column .ghx-columns .ghx-column,
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column #ghx-column-headers .ghx-column,
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column .ghx-zone-overlay-table .ghx-column,
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column .ghx-columns .ghx-zone-overlay-column,
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column #ghx-column-headers .ghx-zone-overlay-column,
+.ghx-rapid-views #gh #ghx-work #ghx-pool-column .ghx-zone-overlay-table .ghx-zone-overlay-column {
+  min-width: 20px !important;
+}

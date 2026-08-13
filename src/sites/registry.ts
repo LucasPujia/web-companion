@@ -20,4 +20,10 @@ export const siteRegistry: SiteRegistryEntry[] = [
     matches: (url) => url.hostname.includes('mercadolibre.com.ar'),
     loader: () => import('./mercadolibre')
   },
+  {
+    id: SiteId.Jira,
+    name: 'Jira',
+    matches: (url) => url.hostname === 'jira.despegar.com',
+    loader: () => import('./jira')
+  },
 ];

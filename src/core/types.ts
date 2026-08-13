@@ -68,7 +68,8 @@ export interface ExtensionSettings {
 export enum SiteId {
   GitHub = 'github',
   GoogleKeep = 'googleKeep',
-  MercadoLibre = 'mercadolibre'
+  MercadoLibre = 'mercadolibre',
+  Jira = 'jira'
 }
 
 export enum FeatureId {
@@ -76,10 +77,10 @@ export enum FeatureId {
   HighlightStalePullRequests = 'highlightStalePullRequests',
   Proteccionism = 'Proteccionism',
   LockOpenNote = 'lockOpenNote',
-  BookmarksDirectLink = 'bookmarksDirectLink'
+  BookmarksDirectLink = 'bookmarksDirectLink',
+  CompactBoardColumns = 'compactBoardColumns'
 }
 
 export enum FeatureConfigKey {
   HideByDefault = 'hideByDefault'
 }
-
