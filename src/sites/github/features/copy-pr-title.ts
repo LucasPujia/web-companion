@@ -18,10 +18,8 @@ function findPRTitleElement(): HTMLElement | undefined {
     .shift();
 }
 
-function resolveButtonContainer(titleHeading: HTMLElement): HTMLElement {
-  const directSpans = titleHeading.querySelectorAll(':scope > span');
-  const secondSpan = directSpans[1];
-  return (secondSpan as HTMLElement) ?? titleHeading;
+function resolveButtonContainer(titleHeading: HTMLElement): HTMLElement | undefined {
+  return titleHeading.parentElement?.children[1] as HTMLElement | undefined;
 }
 
 function buildFormattedTitle(rawTitle: string): string {
