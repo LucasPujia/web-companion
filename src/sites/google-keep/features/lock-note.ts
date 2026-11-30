@@ -10,12 +10,19 @@ const LOCK_STORAGE_KEY_PREFIX = 'wc.keep.note.lock.';
 const LOCKABLE_HASH_REGEX = /#(?:NOTE|LIST)\/([^/?#]+)/;
 
 const PIN_BUTTON_SELECTOR = [
-  '[aria-label="Dejar de fijar la nota"]',
-  '[aria-label="Desfijar nota"]',
-  '[aria-label="Fijar la nota"]',
-  '[aria-label="Unpin note"]',
-  '[aria-label="Pin note"]'
+  '[role="button"][aria-label="Dejar de fijar"]',
+  '[role="button"][aria-label="Fijar"]',
+  '[role="button"][aria-label="Dejar de fijar la nota"]',
+  '[role="button"][aria-label="Desfijar nota"]',
+  '[role="button"][aria-label="Fijar la nota"]',
+  '[role="button"][aria-label="Fijar nota"]',
+  '[role="button"][aria-label="Unpin"]',
+  '[role="button"][aria-label="Pin"]',
+  '[role="button"][aria-label="Unpin note"]',
+  '[role="button"][aria-label="Pin note"]'
 ].join(',');
+
+const PIN_BUTTON_FALLBACK_SELECTOR = '.IZ65Hb-ma6Yeb-INgbqf[role="toolbar"] [role="button"][aria-pressed]';
 
 const BUTTON_STYLES: Partial<CSSStyleDeclaration> = {
   padding: '8px',
@@ -39,9 +46,17 @@ function resolveNoteId(url: URL): string | null {
   return match?.[1] ?? null;
 }
 
+function resolveVisiblePinButtons(selector: string): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(
+    (button) => button.getAttribute('aria-hidden') !== 'true'
+  );
+}
+
 function resolveOpenPinButton(): HTMLElement | null {
-  const pinButtons = Array.from(document.querySelectorAll<HTMLElement>(PIN_BUTTON_SELECTOR));
-  return pinButtons.at(-1) ?? null;
+  const pinButtons = resolveVisiblePinButtons(PIN_BUTTON_SELECTOR);
+  if (pinButtons.length > 0) return pinButtons.at(-1) ?? null;
+
+  return resolveVisiblePinButtons(PIN_BUTTON_FALLBACK_SELECTOR).at(-1) ?? null;
 }
 
 function resolveOpenNote(pinButton: HTMLElement): HTMLElement | null {
@@ -193,7 +208,9 @@ export const lockNoteFeature: Feature = {
         return;
       }
 
-      if (isDisconnected(lockButton)) lockButton = null;
+      if (lockButton && (!lockButton.isConnected || lockButton.previousElementSibling !== pinButton)) {
+        destroyLockButton();
+      }
 
       if (!lockButton) {
         const button = createElement('button', LOCK_BUTTON_ID);
@@ -273,6 +290,7 @@ export const lockNoteFeature: Feature = {
     document.addEventListener('click', handleClickOutsideNote, true);
     document.addEventListener('pointerdown', onGlobalPointer, true);
     document.addEventListener('click', onGlobalPointer, true);
+    window.addEventListener('hashchange', scheduleSync);
 
     scheduleSync();
 
@@ -281,6 +299,7 @@ export const lockNoteFeature: Feature = {
       document.removeEventListener('click', handleClickOutsideNote, true);
       document.removeEventListener('pointerdown', onGlobalPointer, true);
       document.removeEventListener('click', onGlobalPointer, true);
+      window.removeEventListener('hashchange', scheduleSync);
       if (syncRafId) window.cancelAnimationFrame(syncRafId);
       unlockNote({ persistState: false });
       destroyLockButton();
