@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Web Companion",
   "description": "Modular usability enhancements across multiple websites.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "permissions": ["storage"],
   "host_permissions": ["<all_urls>"],
   "background": {
