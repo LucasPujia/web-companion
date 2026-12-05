@@ -21,3 +21,9 @@ Adds a toggle button in the PR files toolbar to hide/show `import` and `package`
 
 - Active on: `*/pull/*/files`
 - Enabled by default: yes
+
+### `hideAgentsTab`
+Hides the "Agents" tab in the repository navigation bar.
+
+- Active on: all `github.com` pages
+- Enabled by default: yes

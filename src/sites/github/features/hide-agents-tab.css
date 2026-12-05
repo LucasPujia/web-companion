@@ -1,0 +1,3 @@
+li:has(> a[data-tab-item='agents']) {
+  display: none !important;
+}

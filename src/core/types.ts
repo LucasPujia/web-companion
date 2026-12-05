@@ -76,6 +76,7 @@ export enum FeatureId {
   CopyPrTitleButton = 'copyPrTitleButton',
   HighlightStalePullRequests = 'highlightStalePullRequests',
   Proteccionism = 'Proteccionism',
+  HideAgentsTab = 'hideAgentsTab',
   LockOpenNote = 'lockOpenNote',
   BookmarksDirectLink = 'bookmarksDirectLink',
   CompactBoardColumns = 'compactBoardColumns'

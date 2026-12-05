@@ -3,8 +3,9 @@ import { SiteId } from '@core/types';
 import { copyPrTitleFeature } from './features/copy-pr-title';
 import { highlightStalePrFeature } from './features/highlight-stale-pr';
 import { proteccionismFeature } from './features/proteccionism';
+import { hideAgentsTabFeature } from './features/hide-agents-tab';
 
-const features = [copyPrTitleFeature, highlightStalePrFeature, proteccionismFeature];
+const features = [copyPrTitleFeature, highlightStalePrFeature, proteccionismFeature, hideAgentsTabFeature];
 
 const githubSiteModule: SiteModule = {
   id: SiteId.GitHub,
